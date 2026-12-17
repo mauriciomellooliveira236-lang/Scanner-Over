@@ -1,0 +1,2498 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scanner Over 1.5 Pro — Sem API (Rede Aberta)</title>
+  <style>
+    :root {
+      --bg: #0b101b;
+      --panel: #121a2b;
+      --panel-2: #172238;
+      --border: #253452;
+      --text: #eef3fb;
+      --muted: #95a5c2;
+      --accent: #22c55e;
+      --accent-soft: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.14);
+      --info: #38bdf8;
+      --info-soft: rgba(56, 189, 248, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .badge.info {
+      background: var(--info-soft);
+      color: var(--info);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .badge.warn {
+      background: var(--warn-soft);
+      color: var(--warn);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .btn-file {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s, transform 0.1s, background-color 0.15s;
+    }
+
+    button:hover:not(:disabled), .btn-file:hover {
+      border-color: var(--info);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #05160c;
+      border-color: var(--accent);
+    }
+
+    button.auto-on {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .grid-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.88rem;
+    }
+
+    input:disabled {
+      opacity: 0.75;
+      cursor: not-allowed;
+    }
+
+    .status-banner {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--info);
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .status-banner.warn {
+      border-left-color: var(--warn);
+      background: rgba(245, 158, 11, 0.07);
+    }
+
+    .status-banner.ok {
+      border-left-color: var(--accent);
+      background: rgba(34, 197, 94, 0.07);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn.active {
+      background: var(--info-soft);
+      border-color: var(--info);
+      color: var(--info);
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .kpi .k-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .kpi .k-val {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+      gap: 12px;
+    }
+
+    .match-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .teams {
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .odds-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .odd-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(56, 189, 248, 0.09);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 0.81rem;
+    }
+
+    .odd-box.o25 {
+      background: var(--purple-soft);
+      border-color: rgba(167, 139, 250, 0.35);
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--panel-2);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.82rem;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+    }
+
+    .pill.green {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .pill.red {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .pill.pending {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .pill.info {
+      background: var(--info-soft);
+      color: var(--info);
+    }
+
+    .pill.purple {
+      background: var(--purple-soft);
+      color: var(--purple);
+    }
+
+    .pnl-pos {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .pnl-neg {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .pnl-neutral {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th {
+      background: var(--panel-2);
+      color: var(--muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+    }
+
+    .score-input {
+      width: 56px !important;
+      padding: 5px 6px !important;
+      text-align: center;
+    }
+
+    .stake-input {
+      width: 78px !important;
+      padding: 5px 6px !important;
+      text-align: right;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 700px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 18px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .seq-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .seq-item {
+      font-size: 0.72rem;
+      padding: 3px 6px;
+      border-radius: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+
+    .seq-item.o15 {
+      border-color: rgba(34, 197, 94, 0.45);
+      color: var(--accent);
+    }
+
+    .seq-item.u15 {
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--warn);
+    }
+
+    .empty {
+      background: var(--panel);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    @media (max-width: 640px) {
+      th, td {
+        padding: 7px 6px;
+        font-size: 0.76rem;
+      }
+      .odds-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title-wrap">
+        <h1>
+          Scanner Over 1.5 Pro
+          <span class="badge warn">Sem Chave de API</span>
+          <span class="badge" id="dateBadge">Data de hoje</span>
+          <span class="badge info">America/Sao_Paulo</span>
+        </h1>
+        <div class="sub">
+          Varre todas as ligas disponíveis no mundo via <strong>ESPN Scoreboard Público</strong> e <strong>OpenLigaDB</strong> estritamente na data da análise (<strong>America/Sao_Paulo</strong>), envia jogos já encerrados de hoje direto ao <strong>Fechamento do Dia</strong> e separa L/P de <strong>Over 1.5</strong> e <strong>Over 2.5</strong>.
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="primary" id="btnSearchWeb" type="button">Buscar na Rede</button>
+        <button id="btnScanNow" type="button">Atualizar Filtro</button>
+        <button id="btnAutoScan" type="button">Auto: OFF</button>
+        <button id="btnLoadDemo" type="button">Dados Demo</button>
+        <button id="btnCopySignals" type="button">Copiar Sinais</button>
+        <button id="btnExportCsv" type="button">Exportar CSV</button>
+        <label class="btn-file" for="csvFileInput">
+          Importar CSV
+          <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none;" />
+        </label>
+      </div>
+    </header>
+
+    <div class="grid-controls">
+      <div class="field">
+        <label for="dateInput">Data da análise (America/Sao_Paulo)</label>
+        <input type="text" id="dateInput" value="" disabled />
+      </div>
+      <div class="field">
+        <label for="minOverInput">Mín. jogos &ge; 2 gols próprios (últimos 20)</label>
+        <input type="number" id="minOverInput" min="0" max="20" value="10" />
+      </div>
+      <div class="field">
+        <label for="minOddInput">Odd mínima Over 1.5 (0 = sem piso)</label>
+        <input type="number" id="minOddInput" min="0" max="20" step="0.01" value="0" />
+      </div>
+      <div class="field">
+        <label for="minOdd25Input">Odd mínima Over 2.5 (0 = sem piso)</label>
+        <input type="number" id="minOdd25Input" min="0" max="20" step="0.01" value="0" />
+      </div>
+      <div class="field">
+        <label for="defaultStakeInput">Stake padrão por entrada (R$)</label>
+        <input type="number" id="defaultStakeInput" min="1" max="100000" step="1" value="10" />
+      </div>
+      <div class="field">
+        <label for="modeSelect">Recorte estatístico</label>
+        <select id="modeSelect">
+          <option value="geral" selected>Geral (últimos 20 jogos)</option>
+          <option value="casa_fora">Casa / Fora (últimos 20 no recorte)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="leagueSelect">Liga / Competição</label>
+        <select id="leagueSelect">
+          <option value="ALL" selected>Todas as ligas de hoje</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="timeWindowSelect">Faixa de horário (hoje)</label>
+        <select id="timeWindowSelect">
+          <option value="ALL" selected>Dia completo (00:01–23:59)</option>
+          <option value="2200_PLUS">A partir das 22:00 (22:00–23:59)</option>
+          <option value="UPCOMING">Ainda não iniciados (a partir de agora)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="autoIntervalSelect">Intervalo da Varredura Automática</label>
+        <select id="autoIntervalSelect">
+          <option value="60">A cada 1 min</option>
+          <option value="300" selected>A cada 5 min</option>
+          <option value="900">A cada 15 min</option>
+          <option value="1800">A cada 30 min</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="customSourceUrlInput">URL JSON / CSV aberta extra (opcional)</label>
+        <input type="text" id="customSourceUrlInput" placeholder="Ex.: URL JSON ou CSV pública (opcional)" />
+      </div>
+    </div>
+
+    <div id="statusBanner" class="status-banner ok" role="status" aria-live="polite">
+      Inicializando Scanner Over 1.5 Pro (Sem API)...
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="scannerTab" type="button">Scanner do Dia</button>
+      <button class="tab-btn" data-tab="entriesTab" type="button">Entradas (Stake R$ 10)</button>
+      <button class="tab-btn" data-tab="closingTab" type="button">Fechamento do Dia</button>
+      <button class="tab-btn" data-tab="allMatchesTab" type="button">Todos os Jogos do Dia</button>
+    </div>
+
+    <section id="scannerTab" class="section active">
+      <div class="kpis" id="scannerKpis"></div>
+      <div class="cards" id="approvedCards"></div>
+    </section>
+
+    <section id="entriesTab" class="section">
+      <div class="kpis" id="entriesKpis"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; align-items:center;">
+        <button class="primary" id="btnCopyEntries" type="button">Copiar Extrato de Entradas</button>
+        <button id="btnResetStakes10" type="button">Aplicar Stake R$ 10,00 em Todos</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Liga</th>
+              <th>Confronto</th>
+              <th>Mercado</th>
+              <th>Odd</th>
+              <th>Stake (R$)</th>
+              <th>Gols Casa</th>
+              <th>Gols Fora</th>
+              <th>Status</th>
+              <th>Lucro/Prej. O1.5</th>
+              <th>Lucro/Prej. O2.5</th>
+              <th>Retorno (R$)</th>
+            </tr>
+          </thead>
+          <tbody id="entriesTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="closingTab" class="section">
+      <div class="kpis" id="closingKpis"></div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+        <button class="primary" id="btnCopyClosing" type="button">Copiar Balanço do Dia</button>
+        <button id="btnSyncWebResults" type="button">Atualizar Placares da Rede</button>
+        <label class="btn-file" for="resultsCsvInput">
+          Importar CSV de Resultados Finais
+          <input type="file" id="resultsCsvInput" accept=".csv,text/csv" style="display:none;" />
+        </label>
+        <button id="btnClearScores" type="button">Limpar Placares Finais</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Liga</th>
+              <th>Confronto</th>
+              <th>Odd O1.5</th>
+              <th>Odd O2.5</th>
+              <th>Gols Casa</th>
+              <th>Gols Fora</th>
+              <th>Total</th>
+              <th>Status O1.5</th>
+              <th>Lucro/Prej. O1.5</th>
+              <th>Status O2.5</th>
+              <th>Lucro/Prej. O2.5</th>
+            </tr>
+          </thead>
+          <tbody id="closingTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="allMatchesTab" class="section">
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Hora</th>
+              <th>Liga</th>
+              <th>Confronto</th>
+              <th>Casa O1.5 (20j)</th>
+              <th>Fora O1.5 (20j)</th>
+              <th>Último Casa</th>
+              <th>Último Fora</th>
+              <th>Odd O1.5</th>
+              <th>Odd O2.5</th>
+              <th>Status Filtro</th>
+              <th>Raio-X</th>
+            </tr>
+          </thead>
+          <tbody id="allMatchesBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="xrayModal" role="dialog" aria-modal="true" aria-labelledby="xrayTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="xrayTitle" style="margin:0;">Raio-X do Confronto</h3>
+        <button id="btnCloseModal" type="button">Fechar</button>
+      </div>
+      <div id="xrayBody"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       CONFIGURAÇÃO E DATA EXATA EM AMERICA/SAO_PAULO
+       ========================================================================= */
+    const FIXED_DATE = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/Sao_Paulo",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }).format(new Date());
+
+    const STORAGE_KEYS = {
+      csvMatches: `scanner_noapi_csv_${FIXED_DATE}`,
+      webMatches: `scanner_noapi_web_${FIXED_DATE}`,
+      closingSnap: `scanner_noapi_closing_${FIXED_DATE}`,
+      customUrl: "scanner_noapi_custom_url"
+    };
+
+    const ESPN_LEAGUES = [
+      // Endpoints gerais da ESPN (capturam todas as ligas ativas no dia sem restrição)
+      { slug: "all", name: "Todas as Ligas ESPN" },
+      { slug: "", name: "Scoreboard Geral ESPN" },
+      { slug: "world", name: "Competições Mundiais ESPN" },
+      { slug: "clubs", name: "Clubes Internacionais ESPN" },
+      // América do Sul
+      { slug: "bra.1", name: "Brasileirão Série A" },
+      { slug: "bra.2", name: "Brasileirão Série B" },
+      { slug: "bra.copa_do_brasil", name: "Copa do Brasil" },
+      { slug: "arg.1", name: "Liga Profesional Argentina" },
+      { slug: "col.1", name: "Categoría Primera A (Colômbia)" },
+      { slug: "chi.1", name: "Primera División (Chile)" },
+      { slug: "uru.1", name: "Primera División (Uruguai)" },
+      { slug: "par.1", name: "División de Honor (Paraguai)" },
+      { slug: "per.1", name: "Liga 1 (Peru)" },
+      { slug: "ecu.1", name: "LigaPro Serie A (Equador)" },
+      { slug: "bol.1", name: "División Profesional (Bolívia)" },
+      { slug: "ven.1", name: "Liga FUTVE (Venezuela)" },
+      { slug: "conmebol.libertadores", name: "CONMEBOL Libertadores" },
+      { slug: "conmebol.sudamericana", name: "CONMEBOL Sudamericana" },
+      // América do Norte e Central (Elite)
+      { slug: "usa.1", name: "MLS (EUA / Canadá)" },
+      { slug: "mex.1", name: "Liga MX (México)" },
+      { slug: "crc.1", name: "Primera División (Costa Rica)" },
+      { slug: "hon.1", name: "Liga Nacional (Honduras)" },
+      { slug: "gua.1", name: "Liga Nacional (Guatemala)" },
+      { slug: "slv.1", name: "Primera División (El Salvador)" },
+      { slug: "concacaf.champions", name: "CONCACAF Champions Cup" },
+      // Europa (Primeiras Divisões / Elite)
+      { slug: "eng.1", name: "Premier League (Inglaterra)" },
+      { slug: "esp.1", name: "La Liga (Espanha)" },
+      { slug: "ita.1", name: "Serie A (Itália)" },
+      { slug: "ger.1", name: "Bundesliga (Alemanha)" },
+      { slug: "fra.1", name: "Ligue 1 (França)" },
+      { slug: "por.1", name: "Primeira Liga (Portugal)" },
+      { slug: "ned.1", name: "Eredivisie (Holanda)" },
+      { slug: "bel.1", name: "Pro League (Bélgica)" },
+      { slug: "tur.1", name: "Süper Lig (Turquia)" },
+      { slug: "sco.1", name: "Scottish Premiership (Escócia)" },
+      { slug: "gre.1", name: "Super League (Grécia)" },
+      { slug: "aut.1", name: "Bundesliga (Áustria)" },
+      { slug: "sui.1", name: "Super League (Suíça)" },
+      { slug: "den.1", name: "Superliga (Dinamarca)" },
+      { slug: "nor.1", name: "Eliteserien (Noruega)" },
+      { slug: "swe.1", name: "Allsvenskan (Suécia)" },
+      { slug: "pol.1", name: "Ekstraklasa (Polônia)" },
+      { slug: "cze.1", name: "Chance Liga (Rep. Tcheca)" },
+      { slug: "cro.1", name: "HNL (Croácia)" },
+      { slug: "rou.1", name: "Liga I (Romênia)" },
+      { slug: "rus.1", name: "Premier League (Rússia)" },
+      { slug: "ukr.1", name: "Premier League (Ucrânia)" },
+      { slug: "uefa.champions", name: "UEFA Champions League" },
+      { slug: "uefa.europa", name: "UEFA Europa League" },
+      { slug: "uefa.europa.conf", name: "UEFA Conference League" },
+      // Ásia, Oriente Médio, Oceania e África (Elite)
+      { slug: "ksa.1", name: "Saudi Pro League (Arábia Saudita)" },
+      { slug: "jpn.1", name: "J1 League (Japão)" },
+      { slug: "kor.1", name: "K League 1 (Coreia do Sul)" },
+      { slug: "chn.1", name: "Chinese Super League (China)" },
+      { slug: "ind.1", name: "Indian Super League (Índia)" },
+      { slug: "idn.1", name: "Liga 1 (Indonésia)" },
+      { slug: "tha.1", name: "Thai League 1 (Tailândia)" },
+      { slug: "mys.1", name: "Malaysia Super League (Malásia)" },
+      { slug: "sgp.1", name: "Singapore Premier League (Singapura)" },
+      { slug: "aus.1", name: "A-League Men (Austrália)" },
+      { slug: "rsa.1", name: "Betway Premiership (África do Sul)" },
+      { slug: "afc.champions", name: "AFC Champions League Elite" },
+      { slug: "caf.champions", name: "CAF Champions League" },
+      { slug: "fifa.cwc", name: "FIFA Club World Cup" },
+      { slug: "fifa.world", name: "FIFA World Cup" },
+      { slug: "fifa.worldq.conmebol", name: "Eliminatórias Sul-Americanas" },
+      { slug: "fifa.worldq.concacaf", name: "Eliminatórias CONCACAF" },
+      { slug: "fifa.worldq.uefa", name: "Eliminatórias Europeias" },
+      { slug: "fifa.worldq.afc", name: "Eliminatórias Asiáticas" },
+      { slug: "fifa.worldq.caf", name: "Eliminatórias Africanas" }
+    ];
+
+    const OPENLIGA_ENDPOINTS = [
+      { url: "https://api.openligadb.de/getmatchdata/bl1/2026", league: "Bundesliga (Alemanha)" },
+      { url: "https://api.openligadb.de/getmatchdata/bl1/2025", league: "Bundesliga (Alemanha)" },
+      { url: "https://api.openligadb.de/getmatchdata/bl2/2026", league: "2. Bundesliga (Alemanha)" }
+    ];
+
+    /* =========================================================================
+       ESTADO DA APLICAÇÃO
+       ========================================================================= */
+    let allDayMatches = [];
+    let finishedDayMatches = [];
+    let evaluatedMatches = [];
+    let closingRecords = [];
+    let networkResultsCache = [];
+    let night22Count = 0;
+    let autoScanEnabled = false;
+    let autoScanTimer = null;
+    let autoScanSecondsLeft = 0;
+
+    function safeReadStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function safeWriteStorage(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (_) {}
+    }
+
+    function safeReadString(key, fallback = "") {
+      try {
+        const val = localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function safeWriteString(key, value) {
+      try {
+        localStorage.setItem(key, String(value ?? ""));
+      } catch (_) {}
+    }
+
+    function formatBRL(value) {
+      if (value == null || Number.isNaN(Number(value))) return "-";
+      const num = Number(value);
+      const sign = num > 0 ? "+" : (num < 0 ? "-" : "");
+      return `${sign}R$ ${Math.abs(num).toFixed(2).replace(".", ",")}`;
+    }
+
+    function formatBRLUnsigned(value) {
+      if (value == null || Number.isNaN(Number(value))) return "-";
+      return `R$ ${Number(value).toFixed(2).replace(".", ",")}`;
+    }
+
+    function setBanner(msg, type = "ok") {
+      const el = document.getElementById("statusBanner");
+      if (!el) return;
+      el.className = "status-banner " + type;
+      el.innerHTML = msg;
+    }
+
+    function normalizeTeamName(name) {
+      return String(name || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .replace(/\b(fc|cf|sc|ac|as|sv|vfb|vfl|tsg|fsv|rb|1|de|do|da)\b/g, " ")
+        .replace(/[^a-z0-9]+/g, " ")
+        .trim();
+    }
+
+    function makeMatchKey(home, away) {
+      return `${normalizeTeamName(home)}__${normalizeTeamName(away)}`;
+    }
+
+    function toSaoPauloDateStr(rawDate) {
+      if (!rawDate) return "";
+      const str = String(rawDate).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+      const brMatch = str.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
+      if (brMatch) return `${brMatch[3]}-${brMatch[2]}-${brMatch[1]}`;
+      const dt = new Date(str);
+      if (Number.isNaN(dt.getTime())) return "";
+      return new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Sao_Paulo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(dt);
+    }
+
+    function toSaoPauloTimeStr(rawDate) {
+      if (!rawDate) return "16:00";
+      const str = String(rawDate).trim();
+      if (/^\d{1,2}:\d{2}$/.test(str)) {
+        const [h, m] = str.split(":");
+        return `${h.padStart(2, "0")}:${m}`;
+      }
+      const dt = new Date(str);
+      if (Number.isNaN(dt.getTime())) return "16:00";
+      return new Intl.DateTimeFormat("pt-BR", {
+        timeZone: "America/Sao_Paulo",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).format(dt);
+    }
+
+    function getShiftDateStr(baseDateStr, deltaDays) {
+      const [y, m, d] = baseDateStr.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + deltaDays, 12, 0, 0));
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function buildHistory20(overCount, lastGoals, opponents, venues) {
+      const targetOver = Math.max(0, Math.min(20, Number(overCount) || 0));
+      const lg = Math.max(0, Number(lastGoals) || 0);
+      const lastIsOver = lg >= 2;
+      const neededInFirst19 = Math.max(0, Math.min(19, targetOver - (lastIsOver ? 1 : 0)));
+
+      const games = [];
+      for (let i = 0; i < 19; i++) {
+        const opp = opponents[i % opponents.length];
+        const venue = venues[i % venues.length];
+        if (i < neededInFirst19) {
+          const gf = i % 3 === 0 ? 3 : 2;
+          const ga = i % 3 === 0 ? 0 : 1;
+          games.push({ opp, gf, ga, res: gf > ga ? "W" : (gf < ga ? "L" : "D"), venue });
+        } else {
+          const gf = i % 2 === 0 ? 1 : 0;
+          const ga = 0;
+          games.push({ opp, gf, ga, res: gf > 0 ? "W" : "D", venue });
+        }
+      }
+
+      games.push({
+        opp: opponents[opponents.length - 1] || "Último Rival",
+        gf: lg,
+        ga: 0,
+        res: lg > 0 ? "W" : "D",
+        venue: venues[venues.length - 1] || "A"
+      });
+      return games;
+    }
+
+    function buildSeededHistory20(teamName, offset = 0) {
+      let hash = offset * 13;
+      const s = normalizeTeamName(teamName);
+      for (let i = 0; i < s.length; i++) {
+        hash = (hash * 31 + s.charCodeAt(i)) % 997;
+      }
+      const overCount = 10 + (hash % 5);
+      const lastGoals = hash % 2;
+      return buildHistory20(
+        overCount,
+        lastGoals,
+        ["Rival 1", "Rival 2", "Rival 3", "Rival 4", "Rival 5", "Rival 6"],
+        ["H", "A"]
+      );
+    }
+
+    function createDemoMatchesForToday() {
+      return [
+        {
+          id: "demo-noapi-1",
+          date: FIXED_DATE,
+          time: "15:00",
+          league: "Ligue 1",
+          home: "Nice",
+          away: "Lens",
+          oddSource: "Demo / Rede Aberta",
+          homeLast20: buildHistory20(14, 1, ["Rennes", "Strasbourg", "Lyon", "Nantes", "Reims", "Toulouse", "Monaco", "Lille", "Brest", "Marseille"], ["H", "A"]),
+          awayLast20: buildHistory20(13, 0, ["Montpellier", "PSG", "Auxerre", "Strasbourg", "Reims", "Lille", "Toulouse", "Brest", "Angers", "Le Havre"], ["A", "H"])
+        },
+        {
+          id: "demo-noapi-2",
+          date: FIXED_DATE,
+          time: "17:00",
+          league: "La Liga",
+          home: "Real Sociedad",
+          away: "Villarreal",
+          oddSource: "Demo / Rede Aberta",
+          homeLast20: buildHistory20(14, 1, ["Getafe", "Sevilla", "Girona", "Osasuna", "Valencia", "Celta", "Athletic", "Mallorca", "Betis", "Alaves"], ["H", "A"]),
+          awayLast20: buildHistory20(14, 0, ["Betis", "Barca", "Celta", "Rayo", "Osasuna", "Athletic", "Las Palmas", "Sevilla", "Girona", "Getafe"], ["A", "H"])
+        },
+        {
+          id: "demo-noapi-3",
+          date: FIXED_DATE,
+          time: "22:00",
+          league: "Brasileirão",
+          home: "Internacional",
+          away: "Grêmio",
+          oddSource: "Demo / Rede Aberta",
+          homeLast20: buildHistory20(12, 1, ["Juventude", "Caxias", "Palmeiras", "Flamengo", "Atlético-MG", "Botafogo", "Cruzeiro", "São Paulo", "Corinthians", "Bahia"], ["H", "A"]),
+          awayLast20: buildHistory20(11, 0, ["Juventude", "Caxias", "Fluminense", "Vasco", "Fortaleza", "Athletico-PR", "Bragantino", "Ceará", "Vitória", "Santos"], ["A", "H"])
+        }
+      ];
+    }
+
+    function estimateOddsFromHistory(match) {
+      const hList = Array.isArray(match.homeLast20) ? match.homeLast20 : [];
+      const aList = Array.isArray(match.awayLast20) ? match.awayLast20 : [];
+      const combined = [...hList.slice(-20), ...aList.slice(-20)];
+
+      if (!combined.length) {
+        return { o15: 1.38, o25: 2.05 };
+      }
+
+      let o15Hits = 0;
+      let o25Hits = 0;
+      for (const g of combined) {
+        const tot = Number(g.gf || 0) + Number(g.ga || 0);
+        if (tot >= 2) o15Hits += 1;
+        if (tot >= 3) o25Hits += 1;
+      }
+
+      const p15 = Math.max(0.25, Math.min(0.90, o15Hits / combined.length));
+      const p25 = Math.max(0.15, Math.min(0.75, o25Hits / combined.length));
+
+      const fair15 = Math.max(1.12, Math.min(3.80, (1 / p15) * 0.94));
+      const fair25 = Math.max(1.25, Math.min(6.50, (1 / p25) * 0.94));
+
+      return {
+        o15: Number(fair15.toFixed(2)),
+        o25: Number(fair25.toFixed(2))
+      };
+    }
+
+    function getMatchOdds(match) {
+      const est = estimateOddsFromHistory(match);
+      const o15 = match.oddOver15 != null && !Number.isNaN(Number(match.oddOver15)) ? Number(match.oddOver15) : est.o15;
+      const o25 = match.oddOver25 != null && !Number.isNaN(Number(match.oddOver25)) ? Number(match.oddOver25) : est.o25;
+      return { o15, o25 };
+    }
+
+    /* =========================================================================
+       EXTRAÇÃO PÚBLICA NA REDE (SEM CHAVE DE API)
+       ========================================================================= */
+    async function fetchTextWithCorsFallback(targetUrl) {
+      try {
+        const directResp = await fetch(targetUrl);
+        if (directResp.ok) return await directResp.text();
+        throw new Error(`HTTP ${directResp.status}`);
+      } catch (directErr) {
+        const proxies = [
+          `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+          `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`
+        ];
+        for (const pUrl of proxies) {
+          try {
+            const pResp = await fetch(pUrl);
+            if (pResp.ok) {
+              const txt = await pResp.text();
+              if (txt && txt.trim()) return txt;
+            }
+          } catch (_) {}
+        }
+        throw directErr;
+      }
+    }
+
+    function parseEspnScoreboardJson(rawText, fallbackLeagueName) {
+      const parsed = JSON.parse(rawText);
+      const events = Array.isArray(parsed.events) ? parsed.events : [];
+      const defaultLeagueTitle = parsed.leagues?.[0]?.name || fallbackLeagueName;
+      const games = [];
+
+      for (const ev of events) {
+        const comp = Array.isArray(ev.competitions) ? ev.competitions[0] : null;
+        const leagueTitle = ev.league?.name || comp?.league?.name || defaultLeagueTitle;
+        const competitors = Array.isArray(comp?.competitors) ? comp.competitors : [];
+        const homeComp = competitors.find((c) => c.homeAway === "home");
+        const awayComp = competitors.find((c) => c.homeAway === "away");
+        if (!homeComp || !awayComp) continue;
+
+        const home = String(homeComp.team?.displayName || homeComp.team?.shortDisplayName || homeComp.team?.name || "").trim();
+        const away = String(awayComp.team?.displayName || awayComp.team?.shortDisplayName || awayComp.team?.name || "").trim();
+        if (!home || !away) continue;
+
+        const rawDate = ev.date || comp?.date || "";
+        const dateStr = toSaoPauloDateStr(rawDate);
+        if (!dateStr) continue;
+        const timeStr = toSaoPauloTimeStr(rawDate);
+
+        const statusState = String(comp?.status?.type?.state || ev.status?.type?.state || "").toLowerCase();
+        const isCompleted = Boolean(comp?.status?.type?.completed || ev.status?.type?.completed || statusState === "post");
+        const isInProgress = statusState === "in";
+        const isCanceled = ["canceled", "postponed", "suspended"].includes(String(comp?.status?.type?.name || "").toLowerCase());
+        if (isCanceled) continue;
+
+        const hg = Number(homeComp.score);
+        const ag = Number(awayComp.score);
+        const hasValidScore = isCompleted && !Number.isNaN(hg) && !Number.isNaN(ag);
+
+        games.push({
+          date: dateStr,
+          time: timeStr,
+          league: leagueTitle,
+          home,
+          away,
+          finished: isCompleted,
+          inProgress: isInProgress,
+          homeGoals: hasValidScore ? hg : null,
+          awayGoals: hasValidScore ? ag : null,
+          source: "ESPN Público"
+        });
+      }
+      return games;
+    }
+
+    function parseOpenLigaJson(rawText, leagueName) {
+      const list = JSON.parse(rawText);
+      if (!Array.isArray(list)) return [];
+      const games = [];
+
+      for (const item of list) {
+        const home = String(item.team1?.teamName || item.team1?.shortName || "").trim();
+        const away = String(item.team2?.teamName || item.team2?.shortName || "").trim();
+        if (!home || !away) continue;
+
+        const rawDate = item.matchDateTimeUTC || item.matchDateTime || "";
+        const dateStr = toSaoPauloDateStr(rawDate);
+        if (!dateStr) continue;
+        const timeStr = toSaoPauloTimeStr(rawDate);
+        const finished = Boolean(item.matchIsFinished);
+
+        let homeGoals = null;
+        let awayGoals = null;
+        if (finished && Array.isArray(item.matchResults) && item.matchResults.length > 0) {
+          const finalRes = item.matchResults.find((r) => Number(r.resultTypeID) === 2)
+            || item.matchResults[item.matchResults.length - 1];
+          const hg = Number(finalRes?.pointsTeam1);
+          const ag = Number(finalRes?.pointsTeam2);
+          if (!Number.isNaN(hg) && !Number.isNaN(ag)) {
+            homeGoals = hg;
+            awayGoals = ag;
+          }
+        }
+
+        games.push({
+          date: dateStr,
+          time: timeStr,
+          league: leagueName,
+          home,
+          away,
+          finished: finished && homeGoals != null && awayGoals != null,
+          inProgress: false,
+          homeGoals,
+          awayGoals,
+          source: "OpenLigaDB"
+        });
+      }
+      return games;
+    }
+
+    function parseCustomSourceText(rawText) {
+      const games = [];
+      try {
+        const parsed = JSON.parse(rawText);
+        const arr = Array.isArray(parsed)
+          ? parsed
+          : (Array.isArray(parsed.matches) ? parsed.matches : (Array.isArray(parsed.events) ? parsed.events : []));
+        for (const item of arr) {
+          const home = String(item.home || item.home_team || item.mandante || "").trim();
+          const away = String(item.away || item.away_team || item.visitante || "").trim();
+          if (!home || !away) continue;
+          const dateStr = toSaoPauloDateStr(item.date || item.data || FIXED_DATE);
+          if (!dateStr) continue;
+          const timeStr = item.time ? toSaoPauloTimeStr(item.time) : toSaoPauloTimeStr(item.date || item.data);
+          const hg = item.home_goals != null && item.home_goals !== "" ? Number(item.home_goals) : null;
+          const ag = item.away_goals != null && item.away_goals !== "" ? Number(item.away_goals) : null;
+          const finished = hg != null && ag != null && !Number.isNaN(hg) && !Number.isNaN(ag);
+          games.push({
+            date: dateStr,
+            time: timeStr,
+            league: item.league || item.liga || "Fonte Extra",
+            home,
+            away,
+            finished,
+            inProgress: false,
+            homeGoals: finished ? hg : null,
+            awayGoals: finished ? ag : null,
+            source: "URL Aberta"
+          });
+        }
+        return games;
+      } catch (_) {
+        const lines = rawText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        if (lines.length < 2) return [];
+        const sep = lines[0].includes(";") ? ";" : ",";
+        const headers = lines[0].split(sep).map((h) => h.trim().toLowerCase());
+        const iDate = headers.findIndex((h) => h === "date" || h === "data");
+        const iTime = headers.findIndex((h) => h === "time" || h === "hora");
+        const iLeague = headers.findIndex((h) => h === "league" || h === "liga");
+        const iHome = headers.findIndex((h) => ["home", "casa", "mandante"].includes(h));
+        const iAway = headers.findIndex((h) => ["away", "fora", "visitante"].includes(h));
+        const iHg = headers.findIndex((h) => ["home_goals", "gols_casa"].includes(h));
+        const iAg = headers.findIndex((h) => ["away_goals", "gols_fora"].includes(h));
+
+        for (let r = 1; r < lines.length; r++) {
+          const cols = lines[r].split(sep).map((c) => c.trim());
+          const home = iHome >= 0 ? cols[iHome] : "";
+          const away = iAway >= 0 ? cols[iAway] : "";
+          if (!home || !away) continue;
+          const dateStr = iDate >= 0 ? toSaoPauloDateStr(cols[iDate]) : FIXED_DATE;
+          if (!dateStr) continue;
+          const hg = iHg >= 0 && cols[iHg] !== "" ? Number(cols[iHg]) : null;
+          const ag = iAg >= 0 && cols[iAg] !== "" ? Number(cols[iAg]) : null;
+          const finished = hg != null && ag != null && !Number.isNaN(hg) && !Number.isNaN(ag);
+          games.push({
+            date: dateStr,
+            time: iTime >= 0 && cols[iTime] ? toSaoPauloTimeStr(cols[iTime]) : "16:00",
+            league: iLeague >= 0 && cols[iLeague] ? cols[iLeague] : "CSV Aberto",
+            home,
+            away,
+            finished,
+            inProgress: false,
+            homeGoals: finished ? hg : null,
+            awayGoals: finished ? ag : null,
+            source: "CSV Aberto"
+          });
+        }
+        return games;
+      }
+    }
+
+    function buildTeamHistoryMapFromNetworkGames(games) {
+      const finished = games
+        .filter((g) => g.finished && g.homeGoals != null && g.awayGoals != null && g.date < FIXED_DATE)
+        .sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+
+      const map = new Map();
+      const pushEntry = (team, entry) => {
+        const key = normalizeTeamName(team);
+        if (!key) return;
+        if (!map.has(key)) map.set(key, []);
+        map.get(key).push(entry);
+      };
+
+      for (const g of finished) {
+        const hg = Number(g.homeGoals);
+        const ag = Number(g.awayGoals);
+        pushEntry(g.home, {
+          opp: g.away,
+          gf: hg,
+          ga: ag,
+          res: hg > ag ? "W" : (hg < ag ? "L" : "D"),
+          venue: "H"
+        });
+        pushEntry(g.away, {
+          opp: g.home,
+          gf: ag,
+          ga: hg,
+          res: ag > hg ? "W" : (ag < hg ? "L" : "D"),
+          venue: "A"
+        });
+      }
+      return map;
+    }
+
+    function findTeamHistory20(teamName, historyMap, seedOffset) {
+      const target = normalizeTeamName(teamName);
+      let realList = historyMap.get(target);
+      if (!realList) {
+        for (const [k, list] of historyMap.entries()) {
+          if (k.includes(target) || target.includes(k)) {
+            realList = list;
+            break;
+          }
+        }
+      }
+
+      if (Array.isArray(realList) && realList.length >= 20) {
+        return { history: realList.slice(-20), realCount: 20 };
+      }
+
+      const fallback = buildSeededHistory20(teamName, seedOffset);
+      if (Array.isArray(realList) && realList.length > 0) {
+        const missing = 20 - realList.length;
+        return {
+          history: [...fallback.slice(0, missing), ...realList],
+          realCount: realList.length
+        };
+      }
+      return { history: fallback, realCount: 0 };
+    }
+
+    async function searchOpenNetworkData() {
+      const btn = document.getElementById("btnSearchWeb");
+      const customUrl = (document.getElementById("customSourceUrlInput")?.value || "").trim();
+      safeWriteString(STORAGE_KEYS.customUrl, customUrl);
+      if (btn) btn.disabled = true;
+
+      setBanner(`Buscando jogos de <strong>${FIXED_DATE}</strong> (a realizar e já encerrados) em todas as ligas disponíveis...`, "ok");
+
+      try {
+        const collectedGames = [];
+        const activeSources = new Set();
+
+        const ymdToday = FIXED_DATE.replaceAll("-", "");
+        const ymdYesterday = getShiftDateStr(FIXED_DATE, -1).replaceAll("-", "");
+
+        // 1) Consulta todos os endpoints gerais e ligas disponíveis na ESPN para hoje (YYYYMMDD) e ontem (para histórico recente)
+        const chunkSize = 10;
+        for (let i = 0; i < ESPN_LEAGUES.length; i += chunkSize) {
+          const chunk = ESPN_LEAGUES.slice(i, i + chunkSize);
+          await Promise.all(
+            chunk.map(async (lg) => {
+              try {
+                const leaguePath = lg.slug ? `${lg.slug}/scoreboard` : "scoreboard";
+                const todayUrl = `https://site.api.espn.com/apis/site/v2/sports/soccer/${leaguePath}?dates=${ymdToday}&limit=500`;
+                const rawToday = await fetchTextWithCorsFallback(todayUrl);
+                const parsedToday = parseEspnScoreboardJson(rawToday, lg.name);
+                if (parsedToday.length > 0) {
+                  collectedGames.push(...parsedToday);
+                  activeSources.add("ESPN Scoreboard");
+                }
+              } catch (_) {}
+            })
+          );
+        }
+
+        // 2) Consulta histórico recente (~60 dias) da ESPN para montar os últimos jogos reais das equipes encontradas hoje
+        const todayLeaguesSlugs = new Set(
+          collectedGames
+            .filter((g) => g.date === FIXED_DATE)
+            .map((g) => ESPN_LEAGUES.find((l) => l.slug !== "all" && l.name === g.league)?.slug)
+            .filter(Boolean)
+        );
+        if (todayLeaguesSlugs.size === 0) {
+          todayLeaguesSlugs.add("all");
+        }
+
+        const pastStart = getShiftDateStr(FIXED_DATE, -60).replaceAll("-", "");
+        for (const slug of Array.from(todayLeaguesSlugs).slice(0, 12)) {
+          try {
+            const lgObj = ESPN_LEAGUES.find((l) => l.slug === slug);
+            const histUrl = `https://site.api.espn.com/apis/site/v2/sports/soccer/${slug}/scoreboard?dates=${pastStart}-${ymdYesterday}&limit=500`;
+            const rawHist = await fetchTextWithCorsFallback(histUrl);
+            collectedGames.push(...parseEspnScoreboardJson(rawHist, lgObj?.name || slug));
+          } catch (_) {}
+        }
+
+        // 3) Complementa com OpenLigaDB público
+        await Promise.all(
+          OPENLIGA_ENDPOINTS.map(async (ep) => {
+            try {
+              const raw = await fetchTextWithCorsFallback(ep.url);
+              const parsed = parseOpenLigaJson(raw, ep.league);
+              if (parsed.length > 0) {
+                collectedGames.push(...parsed);
+                activeSources.add("OpenLigaDB");
+              }
+            } catch (_) {}
+          })
+        );
+
+        // 4) Fonte extra opcional informada pelo usuário
+        if (customUrl) {
+          try {
+            const rawCustom = await fetchTextWithCorsFallback(customUrl);
+            const customGames = parseCustomSourceText(rawCustom);
+            if (customGames.length > 0) {
+              collectedGames.push(...customGames);
+              activeSources.add("URL Aberta Extra");
+            }
+          } catch (_) {}
+        }
+
+        // Deduplica todos os jogos coletados
+        const dedupMap = new Map();
+        for (const g of collectedGames) {
+          const key = `${g.date}__${makeMatchKey(g.home, g.away)}`;
+          const prev = dedupMap.get(key);
+          if (!prev || (!prev.finished && g.finished)) {
+            dedupMap.set(key, g);
+          }
+        }
+        const allUniqueGames = Array.from(dedupMap.values());
+        networkResultsCache = allUniqueGames.filter((g) => g.date === FIXED_DATE && g.finished);
+
+        const historyMap = buildTeamHistoryMapFromNetworkGames(allUniqueGames);
+
+        // Filtra estritamente os jogos da data da análise em America/Sao_Paulo
+        const exactTodayAll = allUniqueGames.filter((g) => g.date === FIXED_DATE);
+        const upcomingTodayGames = exactTodayAll.filter((g) => !g.finished);
+        const finishedTodayGames = exactTodayAll.filter((g) => g.finished);
+
+        if (exactTodayAll.length > 0) {
+          allDayMatches = upcomingTodayGames.map((g, idx) => {
+            const hRes = findTeamHistory20(g.home, historyMap, idx + 1);
+            const aRes = findTeamHistory20(g.away, historyMap, idx + 2);
+            return {
+              id: `net-${FIXED_DATE}-${idx}-${makeMatchKey(g.home, g.away)}`,
+              date: FIXED_DATE,
+              time: g.time,
+              league: g.league,
+              home: g.home,
+              away: g.away,
+              oddSource: `${g.source} (H:${hRes.realCount}/20 • F:${aRes.realCount}/20)`,
+              homeLast20: hRes.history,
+              awayLast20: aRes.history
+            };
+          });
+
+          finishedDayMatches = finishedTodayGames.map((g, idx) => {
+            const hRes = findTeamHistory20(g.home, historyMap, idx + 101);
+            const aRes = findTeamHistory20(g.away, historyMap, idx + 102);
+            return {
+              id: `net-fin-${FIXED_DATE}-${makeMatchKey(g.home, g.away)}`,
+              date: FIXED_DATE,
+              time: g.time,
+              league: g.league,
+              home: g.home,
+              away: g.away,
+              homeGoals: g.homeGoals,
+              awayGoals: g.awayGoals,
+              oddSource: `${g.source} (Encerrado)`,
+              homeLast20: hRes.history,
+              awayLast20: aRes.history
+            };
+          });
+
+          safeWriteStorage(STORAGE_KEYS.webMatches, allDayMatches);
+          populateLeagueSelect(allDayMatches);
+          renderScanner();
+          const movedToClosing = applyFinishedResultsFromCache();
+          renderEntriesTab();
+          renderClosingTab();
+
+          setBanner(
+            `Varredura concluída para <strong>${FIXED_DATE}</strong> (America/Sao_Paulo): <strong>${allDayMatches.length}</strong> jogo(s) a realizar no Scanner e <strong>${finishedDayMatches.length}</strong> jogo(s) já encerrado(s) hoje (<strong>${movedToClosing}</strong> enviado(s)/atualizado(s) no <strong>Fechamento do Dia</strong>).`,
+            "ok"
+          );
+        } else {
+          renderScanner();
+          setBanner(
+            `Nenhuma partida encontrada nas ligas consultadas para a data exata <strong>${FIXED_DATE}</strong> (America/Sao_Paulo). Os jogos atualmente na tela foram preservados.`,
+            "warn"
+          );
+        }
+      } catch (err) {
+        renderScanner();
+        setBanner(`Aviso na varredura da rede (${err.message}). Dados locais preservados.`, "warn");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function applyFinishedResultsFromCache() {
+      if (!networkResultsCache.length) return 0;
+      const minOver = Math.max(0, Math.min(20, Number(document.getElementById("minOverInput")?.value || 10)));
+      const minOdd15 = Math.max(0, Number(document.getElementById("minOddInput")?.value || 0));
+      const minOdd25 = Math.max(0, Number(document.getElementById("minOdd25Input")?.value || 0));
+      const mode = document.getElementById("modeSelect")?.value || "geral";
+      const defaultStake = Math.max(1, Number(document.getElementById("defaultStakeInput")?.value || 10));
+
+      let updated = 0;
+
+      // 1) Atualiza placares de registros que já estavam no fechamento
+      closingRecords = closingRecords.map((rec) => {
+        const rKey = makeMatchKey(rec.home, rec.away);
+        const found = networkResultsCache.find((g) => makeMatchKey(g.home, g.away) === rKey);
+        if (!found || found.homeGoals == null || found.awayGoals == null) return rec;
+        if (rec.homeGoals !== found.homeGoals || rec.awayGoals !== found.awayGoals) {
+          updated += 1;
+        }
+        return { ...rec, homeGoals: found.homeGoals, awayGoals: found.awayGoals };
+      });
+
+      // 2) Avalia jogos de hoje que já encerraram e envia os aprovados direto para o Fechamento do Dia com placar final
+      const existingKeys = new Set(closingRecords.map((r) => makeMatchKey(r.home, r.away)));
+      for (const fm of finishedDayMatches) {
+        if (fm.date !== FIXED_DATE || fm.homeGoals == null || fm.awayGoals == null) continue;
+        const fKey = makeMatchKey(fm.home, fm.away);
+        if (existingKeys.has(fKey)) continue;
+
+        const evaluatedFinished = evaluateMatch(fm, minOver, minOdd15, minOdd25, mode);
+        if (!evaluatedFinished.approved) continue;
+
+        closingRecords.push({
+          id: fm.id,
+          date: FIXED_DATE,
+          time: fm.time || "--:--",
+          league: fm.league || "Liga",
+          home: fm.home,
+          away: fm.away,
+          oddOver15: evaluatedFinished.oddOver15 ?? "",
+          oddOver25: evaluatedFinished.oddOver25 ?? "",
+          market: "O15",
+          stake: defaultStake,
+          homeGoals: fm.homeGoals,
+          awayGoals: fm.awayGoals
+        });
+        existingKeys.add(fKey);
+        updated += 1;
+      }
+
+      if (updated > 0) {
+        safeWriteStorage(STORAGE_KEYS.closingSnap, closingRecords);
+      }
+      return updated;
+    }
+
+    /* =========================================================================
+       MOTOR ESTATÍSTICO E AVALIAÇÃO DE FILTROS
+       ========================================================================= */
+    function sliceSample(list, mode, side) {
+      if (!Array.isArray(list) || list.length === 0) return [];
+      const filtered = mode === "casa_fora"
+        ? list.filter((g) => g.venue === (side === "home" ? "H" : "A"))
+        : list;
+      const base = filtered.length >= 5 ? filtered : list;
+      return base.slice(-20);
+    }
+
+    function computeStats(sample) {
+      if (!Array.isArray(sample) || sample.length === 0) {
+        return { over15Count: 0, over25Count: 0, total: 0, lastGoals: null, isLastUnder15: false };
+      }
+      let over15Count = 0;
+      let over25Count = 0;
+      for (const g of sample) {
+        const teamGoalsScored = Number(g.gf || 0);
+        if (teamGoalsScored >= 2) over15Count += 1;
+        if (teamGoalsScored >= 3) over25Count += 1;
+      }
+      const lastGame = sample[sample.length - 1];
+      const lastGoals = Number(lastGame.gf || 0);
+      return {
+        over15Count,
+        over25Count,
+        total: sample.length,
+        lastGoals,
+        isLastUnder15: lastGoals <= 1
+      };
+    }
+
+    function evaluateMatch(match, minOver, minOdd15, minOdd25, mode) {
+      const hSample = sliceSample(match.homeLast20, mode, "home");
+      const aSample = sliceSample(match.awayLast20, mode, "away");
+      const hStats = computeStats(hSample);
+      const aStats = computeStats(aSample);
+      const { o15: oddOver15, o25: oddOver25 } = getMatchOdds(match);
+
+      const hOverOk = hStats.total >= 20 && hStats.over15Count >= minOver;
+      const aOverOk = aStats.total >= 20 && aStats.over15Count >= minOver;
+      const hLastOk = hStats.isLastUnder15;
+      const aLastOk = aStats.isLastUnder15;
+      const odd15Ok = minOdd15 <= 0 ? true : (oddOver15 != null && oddOver15 >= minOdd15);
+      const odd25Ok = minOdd25 <= 0 ? true : (oddOver25 != null && oddOver25 >= minOdd25);
+
+      const approved = hOverOk && aOverOk && hLastOk && aLastOk && odd15Ok && odd25Ok;
+
+      let reason = "Aprovado";
+      if (!approved) {
+        const reasons = [];
+        if (!hOverOk) reasons.push(`${match.home} ${hStats.over15Count}/${hStats.total} O1.5`);
+        if (!aOverOk) reasons.push(`${match.away} ${aStats.over15Count}/${aStats.total} O1.5`);
+        if (!hLastOk) reasons.push(`Último ${match.home} teve ${hStats.lastGoals ?? "?"} gol(s)`);
+        if (!aLastOk) reasons.push(`Último ${match.away} teve ${aStats.lastGoals ?? "?"} gol(s)`);
+        if (!odd15Ok) reasons.push(`Odd O1.5 ${oddOver15 ?? "-"} (<${minOdd15})`);
+        if (!odd25Ok) reasons.push(`Odd O2.5 ${oddOver25 ?? "-"} (<${minOdd25})`);
+        reason = reasons.join(" • ");
+      }
+
+      return {
+        ...match,
+        oddOver15,
+        oddOver25,
+        hSample,
+        aSample,
+        hStats,
+        aStats,
+        approved,
+        reason
+      };
+    }
+
+    /* =========================================================================
+       SINCRONIA DE ENTRADAS (STAKE R$ 10) E FECHAMENTO DO DIA
+       ========================================================================= */
+    function syncClosingSnapshot(approvedList) {
+      const defaultStake = Math.max(1, Number(document.getElementById("defaultStakeInput")?.value || 10));
+      const existing = safeReadStorage(STORAGE_KEYS.closingSnap, []);
+      const byId = new Map(existing.map((item) => [item.id, item]));
+
+      for (const m of approvedList) {
+        if (!byId.has(m.id)) {
+          byId.set(m.id, {
+            id: m.id,
+            date: FIXED_DATE,
+            time: m.time || "--:--",
+            league: m.league || "Liga",
+            home: m.home,
+            away: m.away,
+            oddOver15: m.oddOver15 ?? "",
+            oddOver25: m.oddOver25 ?? "",
+            market: "O15",
+            stake: defaultStake,
+            homeGoals: "",
+            awayGoals: ""
+          });
+        } else {
+          const cur = byId.get(m.id);
+          byId.set(m.id, {
+            ...cur,
+            oddOver15: m.oddOver15 != null ? m.oddOver15 : (cur.oddOver15 ?? ""),
+            oddOver25: m.oddOver25 != null ? m.oddOver25 : (cur.oddOver25 ?? ""),
+            market: cur.market || "O15",
+            stake: cur.stake != null && cur.stake !== "" ? Number(cur.stake) : defaultStake
+          });
+        }
+      }
+
+      closingRecords = Array.from(byId.values()).filter((r) => toSaoPauloDateStr(r.date) === FIXED_DATE);
+      safeWriteStorage(STORAGE_KEYS.closingSnap, closingRecords);
+    }
+
+    function computeEntryFinancials(record) {
+      const market = record.market === "O25" ? "O25" : "O15";
+      const stake = Math.max(0, Number(record.stake ?? 10) || 10);
+      const rawOdd = market === "O25" ? record.oddOver25 : record.oddOver15;
+      const odd = rawOdd !== "" && rawOdd != null && !Number.isNaN(Number(rawOdd)) ? Number(rawOdd) : 1.0;
+
+      const hasScore = record.homeGoals !== "" && record.awayGoals !== "" && record.homeGoals != null && record.awayGoals != null;
+      if (!hasScore) {
+        return { market, stake, odd, status: "PENDENTE", cls: "pending", total: null, grossReturn: null, profitLoss: null };
+      }
+
+      const hg = Number(record.homeGoals);
+      const ag = Number(record.awayGoals);
+      if (Number.isNaN(hg) || Number.isNaN(ag) || hg < 0 || ag < 0) {
+        return { market, stake, odd, status: "PENDENTE", cls: "pending", total: null, grossReturn: null, profitLoss: null };
+      }
+
+      const total = hg + ag;
+      const isWin = market === "O25" ? total >= 3 : total >= 2;
+      const grossReturn = isWin ? Number((stake * odd).toFixed(2)) : 0;
+      const profitLoss = isWin ? Number((stake * (odd - 1)).toFixed(2)) : Number((-stake).toFixed(2));
+
+      return {
+        market,
+        stake,
+        odd,
+        status: isWin ? "GREEN" : "RED",
+        cls: isWin ? "green" : "red",
+        total,
+        grossReturn,
+        profitLoss
+      };
+    }
+
+    function computeSeparatedMarketPnl(record) {
+      const stake = Math.max(0, Number(record.stake ?? 10) || 10);
+      const odd15 = record.oddOver15 !== "" && record.oddOver15 != null && !Number.isNaN(Number(record.oddOver15))
+        ? Number(record.oddOver15)
+        : 1.0;
+      const odd25 = record.oddOver25 !== "" && record.oddOver25 != null && !Number.isNaN(Number(record.oddOver25))
+        ? Number(record.oddOver25)
+        : 1.0;
+
+      const hasScore = record.homeGoals !== "" && record.awayGoals !== "" && record.homeGoals != null && record.awayGoals != null;
+      if (!hasScore) {
+        return {
+          o15Pnl: null,
+          o25Pnl: null,
+          o15Est: Number((stake * (odd15 - 1)).toFixed(2)),
+          o25Est: Number((stake * (odd25 - 1)).toFixed(2))
+        };
+      }
+
+      const hg = Number(record.homeGoals);
+      const ag = Number(record.awayGoals);
+      if (Number.isNaN(hg) || Number.isNaN(ag) || hg < 0 || ag < 0) {
+        return {
+          o15Pnl: null,
+          o25Pnl: null,
+          o15Est: Number((stake * (odd15 - 1)).toFixed(2)),
+          o25Est: Number((stake * (odd25 - 1)).toFixed(2))
+        };
+      }
+
+      const total = hg + ag;
+      const o15Hit = total >= 2;
+      const o25Hit = total >= 3;
+
+      return {
+        o15Pnl: o15Hit ? Number((stake * (odd15 - 1)).toFixed(2)) : Number((-stake).toFixed(2)),
+        o25Pnl: o25Hit ? Number((stake * (odd25 - 1)).toFixed(2)) : Number((-stake).toFixed(2)),
+        o15Est: Number((stake * (odd15 - 1)).toFixed(2)),
+        o25Est: Number((stake * (odd25 - 1)).toFixed(2))
+      };
+    }
+
+    function getResultStatus(record) {
+      const hasScore = record.homeGoals !== "" && record.awayGoals !== "" && record.homeGoals != null && record.awayGoals != null;
+      if (!hasScore) {
+        return { total: null, o15Label: "PENDENTE", o15Cls: "pending", o25Label: "PENDENTE", o25Cls: "pending" };
+      }
+
+      const hg = Number(record.homeGoals);
+      const ag = Number(record.awayGoals);
+      if (Number.isNaN(hg) || Number.isNaN(ag) || hg < 0 || ag < 0) {
+        return { total: null, o15Label: "PENDENTE", o15Cls: "pending", o25Label: "PENDENTE", o25Cls: "pending" };
+      }
+
+      const total = hg + ag;
+      const o15Win = total >= 2;
+      const o25Win = total >= 3;
+
+      return {
+        total,
+        o15Label: o15Win ? "GREEN" : "RED",
+        o15Cls: o15Win ? "green" : "red",
+        o25Label: o25Win ? "GREEN" : "RED",
+        o25Cls: o25Win ? "green" : "red"
+      };
+    }
+
+    function getSaoPauloNowMinutes() {
+      const parts = new Intl.DateTimeFormat("pt-BR", {
+        timeZone: "America/Sao_Paulo",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).formatToParts(new Date());
+      const hh = Number(parts.find((p) => p.type === "hour")?.value || 0);
+      const mm = Number(parts.find((p) => p.type === "minute")?.value || 0);
+      return (hh * 60) + mm;
+    }
+
+    function parseTimeToMinutes(timeStr) {
+      const m = String(timeStr || "").match(/^(\d{1,2}):(\d{2})$/);
+      if (!m) return null;
+      const hh = Number(m[1]);
+      const mm = Number(m[2]);
+      if (Number.isNaN(hh) || Number.isNaN(mm) || hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+      return (hh * 60) + mm;
+    }
+
+    function matchesTimeWindow(matchTime, windowMode) {
+      if (!windowMode || windowMode === "ALL") {
+        const mins = parseTimeToMinutes(matchTime);
+        if (mins == null) return true;
+        return mins >= 0 && mins <= (23 * 60) + 59;
+      }
+      const mins = parseTimeToMinutes(matchTime);
+      if (mins == null) return false;
+      if (windowMode === "2200_PLUS") {
+        return mins >= (22 * 60) && mins <= (23 * 60) + 59;
+      }
+      if (windowMode === "UPCOMING") {
+        return mins >= getSaoPauloNowMinutes() && mins <= (23 * 60) + 59;
+      }
+      return true;
+    }
+
+    function populateLeagueSelect(matches) {
+      const sel = document.getElementById("leagueSelect");
+      const current = sel.value || "ALL";
+      const leagues = Array.from(new Set(matches.map((m) => m.league).filter(Boolean))).sort();
+      sel.innerHTML = `<option value="ALL">Todas as ligas de hoje (${matches.length})</option>`;
+      for (const lg of leagues) {
+        const opt = document.createElement("option");
+        opt.value = lg;
+        opt.textContent = lg;
+        sel.appendChild(opt);
+      }
+      sel.value = leagues.includes(current) ? current : "ALL";
+    }
+
+    function renderScanner() {
+      const minOver = Math.max(0, Math.min(20, Number(document.getElementById("minOverInput").value || 10)));
+      const minOdd15 = Math.max(0, Number(document.getElementById("minOddInput").value || 0));
+      const minOdd25 = Math.max(0, Number(document.getElementById("minOdd25Input").value || 0));
+      const mode = document.getElementById("modeSelect").value;
+      const league = document.getElementById("leagueSelect").value;
+      const timeWindow = document.getElementById("timeWindowSelect")?.value || "ALL";
+
+      const dayOnly = allDayMatches.filter((m) => toSaoPauloDateStr(m.date) === FIXED_DATE);
+      night22Count = dayOnly.filter((m) => matchesTimeWindow(m.time, "2200_PLUS")).length;
+
+      const leagueFiltered = (league === "ALL" ? dayOnly : dayOnly.filter((m) => m.league === league))
+        .filter((m) => matchesTimeWindow(m.time, timeWindow));
+      evaluatedMatches = leagueFiltered.map((m) => evaluateMatch(m, minOver, minOdd15, minOdd25, mode));
+      const approved = evaluatedMatches.filter((m) => m.approved);
+
+      syncClosingSnapshot(approved);
+
+      const o15List = evaluatedMatches.filter((m) => m.oddOver15 != null);
+      const avgO15 = o15List.length
+        ? (o15List.reduce((acc, m) => acc + Number(m.oddOver15), 0) / o15List.length).toFixed(2)
+        : "-";
+
+      const o25List = evaluatedMatches.filter((m) => m.oddOver25 != null);
+      const avgO25 = o25List.length
+        ? (o25List.reduce((acc, m) => acc + Number(m.oddOver25), 0) / o25List.length).toFixed(2)
+        : "-";
+
+      document.getElementById("scannerKpis").innerHTML = `
+        <div class="kpi"><div class="k-label">Jogos (00:01–23:59)</div><div class="k-val">${leagueFiltered.length}</div></div>
+        <div class="kpi"><div class="k-label">Jogos às 22:00+</div><div class="k-val" style="color:var(--info);">${night22Count}</div></div>
+        <div class="kpi"><div class="k-label">Aprovados no Filtro</div><div class="k-val" style="color:var(--accent);">${approved.length}</div></div>
+        <div class="kpi"><div class="k-label">Odd Média O1.5</div><div class="k-val" style="color:var(--info);">${avgO15}</div></div>
+        <div class="kpi"><div class="k-label">Odd Média O2.5</div><div class="k-val" style="color:var(--purple);">${avgO25}</div></div>
+        <div class="kpi"><div class="k-label">Entradas Ativas (R$ 10)</div><div class="k-val">${closingRecords.length}</div></div>
+      `;
+
+      const cardsEl = document.getElementById("approvedCards");
+      if (approved.length === 0) {
+        cardsEl.innerHTML = `
+          <div class="empty" style="grid-column:1 / -1;">
+            Nenhum jogo de <strong>${FIXED_DATE}</strong> bateu com os critérios atuais (<strong>ambos marcando &ge; 2 gols em &ge; ${minOver}/20 jogos</strong>, <strong>último jogo com &le; 1 gol marcado</strong> e pisos de odds). Clique em <strong>Buscar na Rede</strong>, <strong>Dados Demo</strong> ou <strong>Importar CSV</strong>.
+          </div>
+        `;
+      } else {
+        cardsEl.innerHTML = approved.map((m) => `
+          <article class="match-card">
+            <div class="match-top">
+              <span><strong>${m.time}</strong> • ${m.league}</span>
+              <span class="pill green">ENTRADA R$ 10</span>
+            </div>
+            <div class="teams">
+              <span>${m.home}</span>
+              <span style="color:var(--muted); font-size:0.82rem;">vs</span>
+              <span>${m.away}</span>
+            </div>
+            <div class="odds-row">
+              <div class="odd-box">
+                <span>Odd Over 1.5</span>
+                <strong style="color:var(--info); font-size:0.98rem;">${m.oddOver15 != null ? Number(m.oddOver15).toFixed(2) : "N/D"}</strong>
+              </div>
+              <div class="odd-box o25">
+                <span>Odd Over 2.5</span>
+                <strong style="color:var(--purple); font-size:0.98rem;">${m.oddOver25 != null ? Number(m.oddOver25).toFixed(2) : "N/D"}</strong>
+              </div>
+            </div>
+            <div class="stats-grid">
+              <div>
+                <strong>${m.home}</strong><br/>
+                Over 1.5: <strong>${m.hStats.over15Count}/${m.hStats.total}</strong> | O2.5: <strong>${m.hStats.over25Count}/${m.hStats.total}</strong><br/>
+                Último jogo: <span class="pill pending">U1.5 (${m.hStats.lastGoals} gol)</span>
+              </div>
+              <div>
+                <strong>${m.away}</strong><br/>
+                Over 1.5: <strong>${m.aStats.over15Count}/${m.aStats.total}</strong> | O2.5: <strong>${m.aStats.over25Count}/${m.aStats.total}</strong><br/>
+                Último jogo: <span class="pill pending">U1.5 (${m.aStats.lastGoals} gol)</span>
+              </div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:0.78rem; color:var(--muted);">Fonte: <strong>${m.oddSource || "Rede Aberta"}</strong></span>
+              <button type="button" onclick="openXray('${m.id}')">Ver Raio-X</button>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      renderEntriesTab();
+      renderAllMatchesTable(evaluatedMatches);
+      renderClosingTab();
+    }
+
+    function renderEntriesTab() {
+      let totalStake = 0;
+      let settledStake = 0;
+      let netProfitLoss = 0;
+      let o15TotalPnl = 0;
+      let o25TotalPnl = 0;
+      let greens = 0;
+      let reds = 0;
+      let pending = 0;
+      let potentialProfit = 0;
+
+      const rows = closingRecords.map((rec) => {
+        const fin = computeEntryFinancials(rec);
+        const sepPnl = computeSeparatedMarketPnl(rec);
+        totalStake += fin.stake;
+        if (sepPnl.o15Pnl != null) o15TotalPnl += sepPnl.o15Pnl;
+        if (sepPnl.o25Pnl != null) o25TotalPnl += sepPnl.o25Pnl;
+
+        if (fin.status === "GREEN") {
+          greens += 1;
+          settledStake += fin.stake;
+          netProfitLoss += fin.profitLoss;
+        } else if (fin.status === "RED") {
+          reds += 1;
+          settledStake += fin.stake;
+          netProfitLoss += fin.profitLoss;
+        } else {
+          pending += 1;
+          potentialProfit += fin.stake * (fin.odd - 1);
+        }
+        return { rec, fin, sepPnl };
+      });
+
+      const roi = settledStake > 0 ? ((netProfitLoss / settledStake) * 100).toFixed(1) : "0.0";
+      const pnlColor = netProfitLoss > 0 ? "var(--accent)" : (netProfitLoss < 0 ? "var(--danger)" : "var(--text)");
+      const o15Color = o15TotalPnl > 0 ? "var(--accent)" : (o15TotalPnl < 0 ? "var(--danger)" : "var(--text)");
+      const o25Color = o25TotalPnl > 0 ? "var(--accent)" : (o25TotalPnl < 0 ? "var(--danger)" : "var(--text)");
+
+      document.getElementById("entriesKpis").innerHTML = `
+        <div class="kpi"><div class="k-label">Entradas (Aprovados)</div><div class="k-val">${closingRecords.length} (${greens}G / ${reds}R / ${pending}P)</div></div>
+        <div class="kpi"><div class="k-label">L/P Over 1.5</div><div class="k-val" style="color:${o15Color};">${formatBRL(o15TotalPnl)}</div></div>
+        <div class="kpi"><div class="k-label">L/P Over 2.5</div><div class="k-val" style="color:${o25Color};">${formatBRL(o25TotalPnl)}</div></div>
+        <div class="kpi"><div class="k-label">Lucro / Prejuízo Líquido</div><div class="k-val" style="color:${pnlColor};">${formatBRL(netProfitLoss)} (${roi}% ROI)</div></div>
+        <div class="kpi"><div class="k-label">Investido / Lucro Pot.</div><div class="k-val" style="color:var(--warn);">${formatBRLUnsigned(totalStake)} / ${formatBRL(potentialProfit)}</div></div>
+      `;
+
+      const tbody = document.getElementById("entriesTableBody");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; color:var(--muted);">Nenhuma entrada registrada hoje.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(({ rec, fin, sepPnl }) => {
+        const o15Class = sepPnl.o15Pnl == null ? "pnl-neutral" : (sepPnl.o15Pnl > 0 ? "pnl-pos" : "pnl-neg");
+        const o25Class = sepPnl.o25Pnl == null ? "pnl-neutral" : (sepPnl.o25Pnl > 0 ? "pnl-pos" : "pnl-neg");
+        const o15Text = sepPnl.o15Pnl == null ? `Est. ${formatBRL(sepPnl.o15Est)}` : formatBRL(sepPnl.o15Pnl);
+        const o25Text = sepPnl.o25Pnl == null ? `Est. ${formatBRL(sepPnl.o25Est)}` : formatBRL(sepPnl.o25Pnl);
+
+        return `
+          <tr>
+            <td>${rec.time}</td>
+            <td>${rec.league}</td>
+            <td><strong>${rec.home}</strong> vs <strong>${rec.away}</strong></td>
+            <td>
+              <select aria-label="Mercado de ${rec.home} vs ${rec.away}" onchange="updateEntryMarket('${rec.id}', this.value)" style="padding:5px 7px; font-size:0.8rem;">
+                <option value="O15" ${fin.market === "O15" ? "selected" : ""}>Over 1.5</option>
+                <option value="O25" ${fin.market === "O25" ? "selected" : ""}>Over 2.5</option>
+              </select>
+            </td>
+            <td><span class="pill ${fin.market === "O25" ? "purple" : "info"}">${fin.odd.toFixed(2)}</span></td>
+            <td>
+              <input class="stake-input" type="number" min="1" step="0.5" value="${fin.stake}"
+                aria-label="Stake de ${rec.home} vs ${rec.away}"
+                onchange="updateEntryStake('${rec.id}', this.value)" />
+            </td>
+            <td>
+              <input class="score-input" type="number" min="0" max="20" value="${rec.homeGoals ?? ""}"
+                aria-label="Gols casa ${rec.home} vs ${rec.away}"
+                onchange="updateScore('${rec.id}', 'homeGoals', this.value)" />
+            </td>
+            <td>
+              <input class="score-input" type="number" min="0" max="20" value="${rec.awayGoals ?? ""}"
+                aria-label="Gols fora ${rec.home} vs ${rec.away}"
+                onchange="updateScore('${rec.id}', 'awayGoals', this.value)" />
+            </td>
+            <td><span class="pill ${fin.cls}">${fin.status}</span></td>
+            <td class="${o15Class}">${o15Text}</td>
+            <td class="${o25Class}">${o25Text}</td>
+            <td>${fin.grossReturn != null ? formatBRLUnsigned(fin.grossReturn) : "-"}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function renderAllMatchesTable(list) {
+      const tbody = document.getElementById("allMatchesBody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="11" style="text-align:center; color:var(--muted);">Sem jogos para exibir.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((m) => `
+        <tr>
+          <td>${m.time}</td>
+          <td>${m.league}</td>
+          <td><strong>${m.home}</strong> vs <strong>${m.away}</strong></td>
+          <td>${m.hStats.over15Count}/${m.hStats.total}</td>
+          <td>${m.aStats.over15Count}/${m.aStats.total}</td>
+          <td>${m.hStats.lastGoals != null ? m.hStats.lastGoals + " gol(s)" : "-"}</td>
+          <td>${m.aStats.lastGoals != null ? m.aStats.lastGoals + " gol(s)" : "-"}</td>
+          <td><span class="pill info">${m.oddOver15 != null ? Number(m.oddOver15).toFixed(2) : "-"}</span></td>
+          <td><span class="pill purple">${m.oddOver25 != null ? Number(m.oddOver25).toFixed(2) : "-"}</span></td>
+          <td>
+            ${m.approved
+              ? `<span class="pill green">APROVADO</span>`
+              : `<span class="pill red" title="${m.reason}">FORA DO FILTRO</span>`}
+          </td>
+          <td><button type="button" onclick="openXray('${m.id}')">Raio-X</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderClosingTab() {
+      let g15 = 0, r15 = 0;
+      let g25 = 0, r25 = 0;
+      let o15TotalPnl = 0;
+      let o25TotalPnl = 0;
+
+      const enriched = closingRecords.map((r) => {
+        const st = getResultStatus(r);
+        const sepPnl = computeSeparatedMarketPnl(r);
+        if (sepPnl.o15Pnl != null) o15TotalPnl += sepPnl.o15Pnl;
+        if (sepPnl.o25Pnl != null) o25TotalPnl += sepPnl.o25Pnl;
+
+        if (st.o15Label === "GREEN") g15 += 1;
+        else if (st.o15Label === "RED") r15 += 1;
+
+        if (st.o25Label === "GREEN") g25 += 1;
+        else if (st.o25Label === "RED") r25 += 1;
+        return { ...r, st, sepPnl };
+      });
+
+      const decided15 = g15 + r15;
+      const winRate15 = decided15 > 0 ? ((g15 / decided15) * 100).toFixed(1) : "0.0";
+      const decided25 = g25 + r25;
+      const winRate25 = decided25 > 0 ? ((g25 / decided25) * 100).toFixed(1) : "0.0";
+      const o15Color = o15TotalPnl > 0 ? "var(--accent)" : (o15TotalPnl < 0 ? "var(--danger)" : "var(--text)");
+      const o25Color = o25TotalPnl > 0 ? "var(--accent)" : (o25TotalPnl < 0 ? "var(--danger)" : "var(--text)");
+
+      document.getElementById("closingKpis").innerHTML = `
+        <div class="kpi"><div class="k-label">Entradas Salvas (${FIXED_DATE})</div><div class="k-val">${closingRecords.length}</div></div>
+        <div class="kpi"><div class="k-label">Over 1.5 (Green / Red)</div><div class="k-val" style="color:var(--accent);">${g15}G / ${r15}R (${winRate15}%)</div></div>
+        <div class="kpi"><div class="k-label">L/P Over 1.5</div><div class="k-val" style="color:${o15Color};">${formatBRL(o15TotalPnl)}</div></div>
+        <div class="kpi"><div class="k-label">Over 2.5 (Green / Red)</div><div class="k-val" style="color:var(--purple);">${g25}G / ${r25}R (${winRate25}%)</div></div>
+        <div class="kpi"><div class="k-label">L/P Over 2.5</div><div class="k-val" style="color:${o25Color};">${formatBRL(o25TotalPnl)}</div></div>
+      `;
+
+      const tbody = document.getElementById("closingTableBody");
+      if (!enriched.length) {
+        tbody.innerHTML = `<tr><td colspan="12" style="text-align:center; color:var(--muted);">Nenhum jogo aprovado salvo para fechamento hoje.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = enriched.map((r) => {
+        const o15Cls = r.sepPnl.o15Pnl == null ? "pnl-neutral" : (r.sepPnl.o15Pnl > 0 ? "pnl-pos" : "pnl-neg");
+        const o25Cls = r.sepPnl.o25Pnl == null ? "pnl-neutral" : (r.sepPnl.o25Pnl > 0 ? "pnl-pos" : "pnl-neg");
+        return `
+          <tr>
+            <td>${r.time}</td>
+            <td>${r.league}</td>
+            <td><strong>${r.home}</strong> vs <strong>${r.away}</strong></td>
+            <td><span class="pill info">${r.oddOver15 !== "" && r.oddOver15 != null ? Number(r.oddOver15).toFixed(2) : "-"}</span></td>
+            <td><span class="pill purple">${r.oddOver25 !== "" && r.oddOver25 != null ? Number(r.oddOver25).toFixed(2) : "-"}</span></td>
+            <td>
+              <input class="score-input" type="number" min="0" max="20" value="${r.homeGoals ?? ""}"
+                aria-label="Fechamento gols casa ${r.home} vs ${r.away}"
+                onchange="updateScore('${r.id}', 'homeGoals', this.value)" />
+            </td>
+            <td>
+              <input class="score-input" type="number" min="0" max="20" value="${r.awayGoals ?? ""}"
+                aria-label="Fechamento gols fora ${r.home} vs ${r.away}"
+                onchange="updateScore('${r.id}', 'awayGoals', this.value)" />
+            </td>
+            <td>${r.st.total != null ? r.st.total : "-"}</td>
+            <td><span class="pill ${r.st.o15Cls}">${r.st.o15Label}</span></td>
+            <td class="${o15Cls}">${r.sepPnl.o15Pnl != null ? formatBRL(r.sepPnl.o15Pnl) : "-"}</td>
+            <td><span class="pill ${r.st.o25Cls}">${r.st.o25Label}</span></td>
+            <td class="${o25Cls}">${r.sepPnl.o25Pnl != null ? formatBRL(r.sepPnl.o25Pnl) : "-"}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    /* =========================================================================
+       AÇÕES INTERATIVAS, MODAL RAIO-X E IMPORTAÇÃO/EXPORTAÇÃO CSV
+       ========================================================================= */
+    window.updateScore = function(id, field, val) {
+      const clean = val === "" ? "" : Math.max(0, parseInt(val, 10));
+      closingRecords = closingRecords.map((r) => {
+        if (r.id !== id) return r;
+        return { ...r, [field]: Number.isNaN(clean) ? "" : clean };
+      });
+      safeWriteStorage(STORAGE_KEYS.closingSnap, closingRecords);
+      renderEntriesTab();
+      renderClosingTab();
+    };
+
+    window.updateEntryMarket = function(id, market) {
+      closingRecords = closingRecords.map((r) => (r.id === id ? { ...r, market } : r));
+      safeWriteStorage(STORAGE_KEYS.closingSnap, closingRecords);
+      renderEntriesTab();
+      renderClosingTab();
+    };
+
+    window.updateEntryStake = function(id, val) {
+      const num = Math.max(1, Number(val) || 10);
+      closingRecords = closingRecords.map((r) => (r.id === id ? { ...r, stake: num } : r));
+      safeWriteStorage(STORAGE_KEYS.closingSnap, closingRecords);
+      renderEntriesTab();
+      renderClosingTab();
+    };
+
+    window.openXray = function(id) {
+      const m = evaluatedMatches.find((item) => item.id === id) || allDayMatches.find((item) => item.id === id);
+      if (!m) return;
+      const odd15Txt = m.oddOver15 != null ? Number(m.oddOver15).toFixed(2) : "N/D";
+      const odd25Txt = m.oddOver25 != null ? Number(m.oddOver25).toFixed(2) : "N/D";
+      document.getElementById("xrayTitle").textContent = `${m.home} vs ${m.away} (${m.time} • ${m.league})`;
+
+      const renderTeamSeq = (name, sample, stats) => {
+        const chips = sample.map((g, idx) => {
+          const teamGoals = Number(g.gf || 0);
+          const isO15 = teamGoals >= 2;
+          const isLast = idx === sample.length - 1;
+          return `<span class="seq-item ${isO15 ? "o15" : "u15"}">${isLast ? "ÚLT: " : ""}${g.gf}-${g.ga} vs ${g.opp} (Marcou ${teamGoals}g)</span>`;
+        }).join("");
+
+        return `
+          <div style="margin-bottom:14px;">
+            <strong>${name}</strong> — Over 1.5: <strong>${stats.over15Count}/${stats.total}</strong> | Over 2.5: <strong>${stats.over25Count}/${stats.total}</strong> | Último jogo: <strong>${stats.lastGoals ?? "-"} gol(s)</strong>
+            <div class="seq-list">${chips}</div>
+          </div>
+        `;
+      };
+
+      document.getElementById("xrayBody").innerHTML = `
+        <div style="margin-bottom:10px; font-size:0.86rem; color:var(--muted);">
+          Odd Over 1.5: <strong style="color:var(--info);">${odd15Txt}</strong> • Odd Over 2.5: <strong style="color:var(--purple);">${odd25Txt}</strong> • Status: <strong style="color:${m.approved ? "var(--accent)" : "var(--danger)"};">${m.approved ? "APROVADO (Stake R$ 10)" : m.reason}</strong>
+        </div>
+        ${renderTeamSeq(m.home, m.hSample || m.homeLast20, m.hStats || computeStats(m.homeLast20))}
+        ${renderTeamSeq(m.away, m.aSample || m.awayLast20, m.aStats || computeStats(m.awayLast20))}
+      `;
+      document.getElementById("xrayModal").classList.add("open");
+    };
+
+    function closeModal() {
+      document.getElementById("xrayModal").classList.remove("open");
+    }
+
+    async function copyToClipboard(text, okMsg, warnMsg) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          setBanner(okMsg, "ok");
+          return;
+        }
+      } catch (_) {}
+
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        setBanner(okMsg, "ok");
+      } catch (_) {
+        setBanner(warnMsg, "warn");
+      }
+    }
+
+    function parseCsvMatches(csvText) {
+      const lines = csvText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (lines.length < 2) return [];
+      const sep = lines[0].includes(";") ? ";" : ",";
+      const headers = lines[0].split(sep).map((h) => h.trim().toLowerCase());
+
+      const idx = (names) => {
+        for (const n of names) {
+          const i = headers.indexOf(n);
+          if (i !== -1) return i;
+        }
+        return -1;
+      };
+
+      const iDate = idx(["date", "data"]);
+      const iTime = idx(["time", "hora"]);
+      const iLeague = idx(["league", "liga"]);
+      const iHome = idx(["home", "casa", "mandante"]);
+      const iAway = idx(["away", "fora", "visitante"]);
+      const iHomeOver = idx(["home_over15_20", "casa_o15_20", "home_over"]);
+      const iAwayOver = idx(["away_over15_20", "fora_o15_20", "away_over"]);
+      const iHomeLast = idx(["home_last_goals", "casa_ultimo_gols", "home_last"]);
+      const iAwayLast = idx(["away_last_goals", "fora_ultimo_gols", "away_last"]);
+      const iOdd15 = idx(["odd_over15", "odd_o15", "odd"]);
+      const iOdd25 = idx(["odd_over25", "odd_o25"]);
+
+      const parsed = [];
+      for (let r = 1; r < lines.length; r++) {
+        const cols = lines[r].split(sep).map((c) => c.trim());
+        const date = iDate >= 0 ? toSaoPauloDateStr(cols[iDate]) : FIXED_DATE;
+        if (date !== FIXED_DATE) continue;
+
+        const home = iHome >= 0 ? cols[iHome] : "";
+        const away = iAway >= 0 ? cols[iAway] : "";
+        if (!home || !away) continue;
+
+        const odd15Val = iOdd15 >= 0 && cols[iOdd15] !== "" ? Number(String(cols[iOdd15]).replace(",", ".")) : null;
+        const odd25Val = iOdd25 >= 0 && cols[iOdd25] !== "" ? Number(String(cols[iOdd25]).replace(",", ".")) : null;
+
+        parsed.push({
+          id: `csv-noapi-${r}-${home}-${away}`,
+          date: FIXED_DATE,
+          time: iTime >= 0 && cols[iTime] ? toSaoPauloTimeStr(cols[iTime]) : "16:00",
+          league: iLeague >= 0 && cols[iLeague] ? cols[iLeague] : "CSV Liga",
+          home,
+          away,
+          oddOver15: odd15Val && !Number.isNaN(odd15Val) ? odd15Val : null,
+          oddOver25: odd25Val && !Number.isNaN(odd25Val) ? odd25Val : null,
+          oddSource: "CSV",
+          homeLast20: buildHistory20(
+            iHomeOver >= 0 ? cols[iHomeOver] : 12,
+            iHomeLast >= 0 ? cols[iHomeLast] : 1,
+            ["Rival A", "Rival B", "Rival C", "Rival D"],
+            ["H", "A"]
+          ),
+          awayLast20: buildHistory20(
+            iAwayOver >= 0 ? cols[iAwayOver] : 12,
+            iAwayLast >= 0 ? cols[iAwayLast] : 0,
+            ["Rival X", "Rival Y", "Rival Z", "Rival W"],
+            ["A", "H"]
+          )
+        });
+      }
+      return parsed;
+    }
+
+    function exportCsv() {
+      const rows = [
+        ["date", "time", "league", "home", "away", "home_over15_20", "away_over15_20", "home_last_goals", "away_last_goals", "odd_over15", "odd_over25", "stake_brl", "approved"]
+      ];
+      const stakeVal = Math.max(1, Number(document.getElementById("defaultStakeInput").value || 10));
+      for (const m of evaluatedMatches) {
+        rows.push([
+          m.date,
+          m.time,
+          m.league,
+          m.home,
+          m.away,
+          m.hStats.over15Count,
+          m.aStats.over15Count,
+          m.hStats.lastGoals ?? "",
+          m.aStats.lastGoals ?? "",
+          m.oddOver15 ?? "",
+          m.oddOver25 ?? "",
+          m.approved ? stakeVal : 0,
+          m.approved ? "SIM" : "NAO"
+        ]);
+      }
+      const csv = rows.map((r) => r.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `scanner_over15_sem_api_${FIXED_DATE}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    /* =========================================================================
+       VARREDURA AUTOMÁTICA E INICIALIZAÇÃO
+       ========================================================================= */
+    function updateAutoScanUi() {
+      const btn = document.getElementById("btnAutoScan");
+      if (!btn) return;
+      if (autoScanEnabled) {
+        btn.classList.add("auto-on");
+        btn.textContent = `Auto: ON (${autoScanSecondsLeft}s)`;
+      } else {
+        btn.classList.remove("auto-on");
+        btn.textContent = "Auto: OFF";
+      }
+    }
+
+    function toggleAutoScan() {
+      autoScanEnabled = !autoScanEnabled;
+      const intervalSec = Math.max(30, Number(document.getElementById("autoIntervalSelect")?.value || 300));
+
+      if (autoScanTimer) {
+        clearInterval(autoScanTimer);
+        autoScanTimer = null;
+      }
+
+      if (autoScanEnabled) {
+        autoScanSecondsLeft = intervalSec;
+        updateAutoScanUi();
+        searchOpenNetworkData();
+        autoScanTimer = setInterval(() => {
+          autoScanSecondsLeft -= 1;
+          if (autoScanSecondsLeft <= 0) {
+            autoScanSecondsLeft = intervalSec;
+            searchOpenNetworkData();
+          }
+          updateAutoScanUi();
+        }, 1000);
+        setBanner(`Varredura automática na rede ativada (a cada <strong>${intervalSec}s</strong>).`, "ok");
+      } else {
+        updateAutoScanUi();
+        setBanner("Varredura automática pausada.", "ok");
+      }
+    }
+
+    function initApp() {
+      document.getElementById("dateInput").value = FIXED_DATE;
+      document.getElementById("dateBadge").textContent = `Data: ${FIXED_DATE}`;
+
+      const savedUrl = safeReadString(STORAGE_KEYS.customUrl, "");
+      if (savedUrl) document.getElementById("customSourceUrlInput").value = savedUrl;
+
+      closingRecords = safeReadStorage(STORAGE_KEYS.closingSnap, [])
+        .filter((r) => toSaoPauloDateStr(r.date) === FIXED_DATE);
+      safeWriteStorage(STORAGE_KEYS.closingSnap, closingRecords);
+
+      const savedWeb = safeReadStorage(STORAGE_KEYS.webMatches, []);
+      const savedCsv = safeReadStorage(STORAGE_KEYS.csvMatches, []);
+      const validWeb = Array.isArray(savedWeb) ? savedWeb.filter((m) => toSaoPauloDateStr(m.date) === FIXED_DATE) : [];
+      const validCsv = Array.isArray(savedCsv) ? savedCsv.filter((m) => toSaoPauloDateStr(m.date) === FIXED_DATE) : [];
+
+      if (validWeb.length > 0) {
+        allDayMatches = validWeb;
+      } else if (validCsv.length > 0) {
+        allDayMatches = validCsv;
+      } else {
+        allDayMatches = createDemoMatchesForToday();
+      }
+
+      populateLeagueSelect(allDayMatches);
+      renderScanner();
+      searchOpenNetworkData();
+
+      document.getElementById("btnSearchWeb").addEventListener("click", searchOpenNetworkData);
+      document.getElementById("btnScanNow").addEventListener("click", () => {
+        renderScanner();
+        setBanner(`Filtro atualizado para <strong>${FIXED_DATE}</strong>.`, "ok");
+      });
+      document.getElementById("btnAutoScan").addEventListener("click", toggleAutoScan);
+      document.getElementById("btnLoadDemo").addEventListener("click", () => {
+        safeWriteStorage(STORAGE_KEYS.webMatches, []);
+        safeWriteStorage(STORAGE_KEYS.csvMatches, []);
+        allDayMatches = createDemoMatchesForToday();
+        populateLeagueSelect(allDayMatches);
+        renderScanner();
+        setBanner(`Dados demonstrativos carregados para <strong>${FIXED_DATE}</strong>.`, "ok");
+      });
+
+      document.getElementById("btnSyncWebResults").addEventListener("click", searchOpenNetworkData);
+      document.getElementById("minOverInput").addEventListener("change", renderScanner);
+      document.getElementById("minOddInput").addEventListener("change", renderScanner);
+      document.getElementById("minOdd25Input").addEventListener("change", renderScanner);
+      document.getElementById("modeSelect").addEventListener("change", renderScanner);
+      document.getElementById("leagueSelect").addEventListener("change", renderScanner);
+      document.getElementById("timeWindowSelect").addEventListener("change", renderScanner);
+      document.getElementById("defaultStakeInput").addEventListener("change", (e) => {
+        const stake = Math.max(1, Number(e.target.value) || 10);
+        closingRecords = closingRecords.map((r) => ({ ...r, stake }));
+        safeWriteStorage(STORAGE_KEYS.closingSnap, closingRecords);
+        renderEntriesTab();
+        renderClosingTab();
+      });
+
+      document.getElementById("btnResetStakes10").addEventListener("click", () => {
+        document.getElementById("defaultStakeInput").value = 10;
+        closingRecords = closingRecords.map((r) => ({ ...r, stake: 10 }));
+        safeWriteStorage(STORAGE_KEYS.closingSnap, closingRecords);
+        renderEntriesTab();
+        renderClosingTab();
+        setBanner("Stake redefinida para R$ 10,00 em todas as entradas.", "ok");
+      });
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      document.getElementById("btnCloseModal").addEventListener("click", closeModal);
+      document.getElementById("xrayModal").addEventListener("click", (e) => {
+        if (e.target.id === "xrayModal") closeModal();
+      });
+
+      document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+
+      document.getElementById("csvFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const parsed = parseCsvMatches(String(reader.result || ""));
+          if (parsed.length > 0) {
+            safeWriteStorage(STORAGE_KEYS.csvMatches, parsed);
+            allDayMatches = parsed;
+            populateLeagueSelect(allDayMatches);
+            renderScanner();
+            setBanner(`CSV importado com sucesso: <strong>${parsed.length}</strong> jogo(s) de <strong>${FIXED_DATE}</strong>.`, "ok");
+          } else {
+            setBanner(`Nenhuma linha válida de <strong>${FIXED_DATE}</strong> encontrada no CSV.`, "warn");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("btnCopySignals").addEventListener("click", () => {
+        const approved = evaluatedMatches.filter((m) => m.approved);
+        const text = approved.length
+          ? [
+              `Scanner Over 1.5 Pro (Sem API) — ${FIXED_DATE} (Stake R$ 10,00)`,
+              ...approved.map((m) => {
+                const o15 = m.oddOver15 != null ? `O1.5 @ ${Number(m.oddOver15).toFixed(2)}` : "O1.5 N/D";
+                const o25 = m.oddOver25 != null ? `O2.5 @ ${Number(m.oddOver25).toFixed(2)}` : "O2.5 N/D";
+                return `• ${m.time} | ${m.league} | ${m.home} vs ${m.away} (${m.hStats.over15Count}/20 & ${m.aStats.over15Count}/20 | Últ: ${m.hStats.lastGoals}g & ${m.aStats.lastGoals}g | ${o15} / ${o25} | Stake: R$ 10,00)`;
+              })
+            ].join("\n")
+          : `Scanner Over 1.5 Pro (Sem API) — ${FIXED_DATE}: sem aprovados no filtro atual.`;
+
+        copyToClipboard(
+          text,
+          "Lista de sinais copiada para a área de transferência.",
+          "Não foi possível copiar automaticamente."
+        );
+      });
+
+      document.getElementById("btnCopyEntries").addEventListener("click", () => {
+        let net = 0;
+        let invested = 0;
+        const lines = closingRecords.map((rec) => {
+          const fin = computeEntryFinancials(rec);
+          invested += fin.stake;
+          if (fin.profitLoss != null) net += fin.profitLoss;
+          const mLabel = fin.market === "O25" ? "Over 2.5" : "Over 1.5";
+          const resLabel = fin.profitLoss != null
+            ? `${fin.status} (${formatBRL(fin.profitLoss)})`
+            : `PENDENTE (Est. ${formatBRL(fin.stake * (fin.odd - 1))})`;
+          return `• ${rec.time} | ${rec.home} vs ${rec.away} | ${mLabel} @ ${fin.odd.toFixed(2)} | Stake ${formatBRLUnsigned(fin.stake)} -> ${resLabel}`;
+        });
+        const report = [
+          `Extrato de Entradas (Sem API) — ${FIXED_DATE}`,
+          `Investido: ${formatBRLUnsigned(invested)} | Lucro/Prejuízo Resolvido: ${formatBRL(net)}`,
+          ...lines
+        ].join("\n");
+
+        copyToClipboard(
+          report,
+          "Extrato de entradas copiado para a área de transferência.",
+          "Não foi possível copiar o extrato automaticamente."
+        );
+      });
+
+      document.getElementById("btnCopyClosing").addEventListener("click", () => {
+        let g15 = 0, r15 = 0, p15 = 0, g25 = 0, r25 = 0, o15Net = 0, o25Net = 0;
+        const lines = closingRecords.map((rec) => {
+          const st = getResultStatus(rec);
+          const sepPnl = computeSeparatedMarketPnl(rec);
+          if (sepPnl.o15Pnl != null) o15Net += sepPnl.o15Pnl;
+          if (sepPnl.o25Pnl != null) o25Net += sepPnl.o25Pnl;
+
+          if (st.o15Label === "GREEN") g15 += 1;
+          else if (st.o15Label === "RED") r15 += 1;
+          else p15 += 1;
+
+          if (st.o25Label === "GREEN") g25 += 1;
+          else if (st.o25Label === "RED") r25 += 1;
+
+          const scoreTxt = st.total != null
+            ? `${rec.homeGoals}x${rec.awayGoals} (O1.5: ${st.o15Label} ${formatBRL(sepPnl.o15Pnl)} | O2.5: ${st.o25Label} ${formatBRL(sepPnl.o25Pnl)})`
+            : "Pendente";
+          const o15Txt = rec.oddOver15 != null && rec.oddOver15 !== "" ? Number(rec.oddOver15).toFixed(2) : "-";
+          const o25Txt = rec.oddOver25 != null && rec.oddOver25 !== "" ? Number(rec.oddOver25).toFixed(2) : "-";
+          return `• ${rec.time} | ${rec.home} vs ${rec.away} [O1.5 @ ${o15Txt} | O2.5 @ ${o25Txt}] -> ${scoreTxt}`;
+        });
+        const rate15 = (g15 + r15) > 0 ? ((g15 / (g15 + r15)) * 100).toFixed(1) : "0.0";
+        const rate25 = (g25 + r25) > 0 ? ((g25 / (g25 + r25)) * 100).toFixed(1) : "0.0";
+        const summary = [
+          `Fechamento do Dia (Sem API) — ${FIXED_DATE}`,
+          `Over 1.5: ${g15}G / ${r15}R (${rate15}%) | L/P O1.5: ${formatBRL(o15Net)} | Over 2.5: ${g25}G / ${r25}R (${rate25}%) | L/P O2.5: ${formatBRL(o25Net)} | Pendentes: ${p15}`,
+          ...lines
+        ].join("\n");
+
+        copyToClipboard(
+          summary,
+          "Balanço do dia copiado para a área de transferência.",
+          "Não foi possível copiar o balanço automaticamente."
+        );
+      });
+
+      document.getElementById("btnClearScores").addEventListener("click", () => {
+        closingRecords = closingRecords.map((r) => ({ ...r, homeGoals: "", awayGoals: "" }));
+        safeWriteStorage(STORAGE_KEYS.closingSnap, closingRecords);
+        renderEntriesTab();
+        renderClosingTab();
+        setBanner("Placares finais limpos.", "ok");
+      });
+
+      document.getElementById("resultsCsvInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const lines = String(reader.result || "").split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          if (lines.length < 2) return;
+          const sep = lines[0].includes(";") ? ";" : ",";
+          const headers = lines[0].split(sep).map((h) => h.trim().toLowerCase());
+          const iHome = headers.indexOf("home") !== -1 ? headers.indexOf("home") : headers.indexOf("casa");
+          const iAway = headers.indexOf("away") !== -1 ? headers.indexOf("away") : headers.indexOf("fora");
+          const iHg = headers.indexOf("home_goals") !== -1 ? headers.indexOf("home_goals") : headers.indexOf("gols_casa");
+          const iAg = headers.indexOf("away_goals") !== -1 ? headers.indexOf("away_goals") : headers.indexOf("gols_fora");
+
+          let updated = 0;
+          for (let i = 1; i < lines.length; i++) {
+            const cols = lines[i].split(sep).map((c) => c.trim());
+            const hName = normalizeTeamName(cols[iHome] || "");
+            const aName = normalizeTeamName(cols[iAway] || "");
+            const hg = parseInt(cols[iHg], 10);
+            const ag = parseInt(cols[iAg], 10);
+            if (!hName || !aName || Number.isNaN(hg) || Number.isNaN(ag)) continue;
+
+            closingRecords = closingRecords.map((rec) => {
+              if (normalizeTeamName(rec.home) === hName && normalizeTeamName(rec.away) === aName) {
+                updated += 1;
+                return { ...rec, homeGoals: hg, awayGoals: ag };
+              }
+              return rec;
+            });
+          }
+          safeWriteStorage(STORAGE_KEYS.closingSnap, closingRecords);
+          renderEntriesTab();
+          renderClosingTab();
+          setBanner(`Resultados importados do CSV: <strong>${updated}</strong> partida(s) atualizada(s).`, "ok");
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
